@@ -114,6 +114,23 @@ export const headerData = {
       text: 'Widgets',
       href: '#',
     },
+    {
+      text: 'Scroll Test',
+      links: [
+        {
+          text: 'link-1',
+          href: '/homes/saas@@@link-1',
+        },
+        {
+          text: 'link-2',
+          href: '/homes/saas@@@link-2',
+        },
+        {
+          text: 'link-3',
+          href: '/homes/saas@@@link-3',
+        },
+      ],
+    },    
   ],
   actions: [{ text: 'Download', href: 'https://github.com/arthelokyo/astrowind', target: '_blank' }],
 };
