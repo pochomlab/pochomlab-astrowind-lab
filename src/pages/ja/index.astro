@@ -1,0 +1,23 @@
+---
+import Layout from '~/layouts/PageLayout_Ja.astro';
+import Hero from '~/components/widgets/HeroText.astro';
+
+const metadata = {
+  title: 'ja index',
+  ignoreTitleTemplate: true,
+};
+---
+
+<Layout metadata={metadata}>
+
+  <Hero>
+    <Fragment slot="title">
+      /ja/index.astro
+    </Fragment>
+
+    <Fragment slot="subtitle">
+      ja index
+    </Fragment>
+  </Hero>
+ 
+</Layout>

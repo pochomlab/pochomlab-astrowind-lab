@@ -22,7 +22,32 @@ export interface Props {
 }
 
 const { metadata = {} } = Astro.props;
-const { language, textDirection } = I18N;
+// const { language, textDirection } = I18N;
+
+// ===== Locale detection from URL (/ja, /en) =====
+const pathname = Astro.url.pathname; // /ja, /ja/xxx, /en, /en/xxx
+const origin = Astro.url.origin;
+
+const isJa = pathname === '/ja' || pathname.startsWith('/ja/');
+const isEn = pathname === '/en' || pathname.startsWith('/en/');
+
+// <html lang> はURLに合わせて上書き（I18Nはデフォルト値として残す）
+const { textDirection } = I18N;
+const language = isEn ? 'en' : 'ja';
+
+// canonical（今見てるURLを正規として宣言）
+const canonicalPath = pathname.replace(/\/$/, '') || '/';
+const canonicalUrl = `${origin}${canonicalPath}`;
+
+// hreflang（/ja <-> /en の対応URLを宣言）
+const jaPath = (isJa || isEn) ? pathname.replace(/^\/(ja|en)(?=\/|$)/, '/ja') : '/ja';
+const enPath = (isJa || isEn) ? pathname.replace(/^\/(ja|en)(?=\/|$)/, '/en') : '/en';
+
+const jaUrl = `${origin}${jaPath}`;
+const enUrl = `${origin}${enPath}`;
+
+// ルートは /ja に寄せる運用なので x-default は /ja を推奨（任意）
+const xDefaultUrl = `${origin}/ja`;
 ---
 
 <!doctype html>
@@ -33,6 +58,13 @@ const { language, textDirection } = I18N;
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />
+
+    <!-- Canonical & hreflang (ja/en) -->
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ja" href={jaUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
+
     <SiteVerification />
     <Analytics />
 
