@@ -1,0 +1,94 @@
+---
+import { ANALYTICS } from 'astrowind:config';
+
+const id = ANALYTICS?.vendors?.googleAnalytics?.id
+  ? String(ANALYTICS.vendors.googleAnalytics.id)
+  : null;
+
+const isProd = import.meta.env.PROD;
+---
+
+{isProd && id ? (
+  <div
+    id="consent-banner"
+    class="fixed bottom-2 left-1/2 z-50 hidden w-[calc(100%-1rem)] -translate-x-1/2 sm:bottom-3 sm:w-[calc(100%-1.5rem)]"
+  >
+    <div class="mx-auto max-w-5xl rounded-xl border border-white/15 bg-black/55 text-white backdrop-blur-md shadow-lg">
+      <div class="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+        <p class="text-sm leading-relaxed text-white/90 md:flex-1">
+          <span class="block">
+            このサイトではアクセス解析（Google Analytics）を利用します。Cookie等を用いて利用状況を計測します。
+          </span>
+          <span class="mt-1 block text-white/75">
+            We use analytics (Google Analytics) to measure site usage using cookies and similar technologies.
+          </span>
+        </p>
+
+        <div class="flex flex-col gap-2 sm:flex-row md:ml-auto">
+          <button
+            id="consent-reject"
+            class="rounded-lg bg-white/10 px-3 py-2 text-sm hover:bg-white/15"
+            type="button"
+          >
+            拒否 / Reject
+          </button>
+          <button
+            id="consent-accept"
+            class="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black hover:bg-white/90"
+            type="button"
+          >
+            同意 / Accept
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const KEY = "consent";
+        const banner = document.getElementById("consent-banner");
+        const accept = document.getElementById("consent-accept");
+        const reject = document.getElementById("consent-reject");
+
+        function show() { banner.classList.remove("hidden"); }
+        function hide() { banner.classList.add("hidden"); }
+
+        try {
+          const saved = localStorage.getItem(KEY);
+          if (saved === "granted") {
+            if (typeof window.gtag === "function") {
+              window.gtag("consent", "update", { analytics_storage: "granted" });
+            }
+            return;
+          }
+        } catch { /* empty */ }
+
+        show();
+
+        accept.addEventListener("click", function () {
+          try { localStorage.setItem(KEY, "granted"); } catch { /* empty */ }
+
+          function waitForGtag() {
+            if (!window.dataLayer || window.dataLayer.length === 0) {
+              return requestAnimationFrame(waitForGtag);
+            }
+
+            window.gtag("consent", "update", { analytics_storage: "granted" });
+            window.gtag('event', 'page_view', {
+              page_location: window.location.href,
+              page_path: window.location.pathname,
+              page_title: document.title,
+            });
+          }
+
+          waitForGtag();
+          hide();
+        });
+
+        reject.addEventListener("click", function () {
+          hide();
+        });
+      })();
+    </script>
+  </div>
+) : null}
