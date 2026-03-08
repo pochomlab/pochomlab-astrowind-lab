@@ -9,9 +9,9 @@ import CustomStyles from '~/components/CustomStyles.astro';
 import ApplyColorMode from '~/components/common/ApplyColorMode.astro';
 import Metadata from '~/components/common/Metadata.astro';
 import SiteVerification from '~/components/common/SiteVerification.astro';
-import Analytics from '~/components/common/Analytics.astro';
+import Analytics from '~/components/common/AnalysisWithConsent.astro';
 import BasicScripts from '~/components/common/BasicScripts.astro';
-
+import ConsentBanner from '~/components/common/ConsentBanner.astro';
 // Comment the line below to disable View Transitions
 import { ClientRouter } from 'astro:transitions';
 
@@ -23,6 +23,7 @@ export interface Props {
 
 const { metadata = {} } = Astro.props;
 const { language, textDirection } = I18N;
+const isProd = import.meta.env.PROD;
 ---
 
 <!doctype html>
@@ -35,14 +36,16 @@ const { language, textDirection } = I18N;
     <Metadata {...metadata} />
     <SiteVerification />
     <Analytics />
-
+    <script is:inline src="/utils/ga4.js"></script>
     <!-- Comment the line below to disable View Transitions -->
-    <ClientRouter fallback="swap" />
+    <!-- <ClientRouter fallback="swap" /> -->
+    {isProd ? null : <ClientRouter fallback="swap" />} 
   </head>
 
   <body class="antialiased text-default bg-page tracking-tight">
     <slot />
 
     <BasicScripts />
+    <ConsentBanner />
   </body>
 </html>
